@@ -1,5 +1,5 @@
 # ── Build stage ────────────────────────────────────────────────────────────────
-FROM node:20-slim AS builder
+FROM node:22-slim AS builder
 WORKDIR /app
 
 # Copy root workspace files
@@ -13,7 +13,7 @@ COPY packages/registry ./packages/registry
 RUN npm run build --workspace=packages/registry
 
 # ── Runtime stage ──────────────────────────────────────────────────────────────
-FROM node:20-slim AS runtime
+FROM node:22-slim AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
