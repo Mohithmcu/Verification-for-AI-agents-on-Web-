@@ -14,7 +14,7 @@ interface AppState {
 const DEFAULTS: AppState = {
   identity: null,
   agentId: null,
-  registryUrl: "http://localhost:4002",
+  registryUrl: "https://verification-for-ai-agents-on-web.onrender.com",
   name: "Unnamed Agent",
   owner: "unknown",
   authorizedLimit: 50,
