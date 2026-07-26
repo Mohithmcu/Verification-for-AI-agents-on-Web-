@@ -1,0 +1,14 @@
+{
+  "name": "agent-attestation",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "server": "npm run server --workspace=packages/registry",
+    "docker:build": "docker build -t agent-attestation-registry .",
+    "docker:up": "docker compose up -d"
+  }
+}

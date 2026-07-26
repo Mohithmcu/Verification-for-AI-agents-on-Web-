@@ -1,0 +1,24 @@
+{
+  "name": "@agent-attestation/detector",
+  "version": "0.1.0",
+  "description": "Phase 1: standalone human / bot / AI-agent traffic classifier, deployable as Express middleware with zero external dependencies on the rest of the project.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "ts-node test/detector.test.ts",
+    "demo": "ts-node src/demo.ts",
+    "server": "ts-node src/server.ts"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "express": "^4.19.2",
+    "typescript": "^5.5.4",
+    "ts-node": "^10.9.2",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.10"
+  }
+}

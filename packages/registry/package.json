@@ -1,0 +1,30 @@
+{
+  "name": "@agent-attestation/registry",
+  "version": "0.1.0",
+  "description": "Phase 3: verifier API + public registry dashboard. Agents register an Ed25519 public key, sign their actions, and any site can verify them.",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "ts-node test/registry.test.ts",
+    "server": "ts-node src/server.ts",
+    "live-check": "node scripts/live-flow-check.js"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.10",
+    "@types/uuid": "^10.0.0",
+    "express": "^4.19.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.4"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.0.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express-rate-limit": "^8.6.0",
+    "helmet": "^8.3.0",
+    "uuid": "^14.0.1"
+  }
+}

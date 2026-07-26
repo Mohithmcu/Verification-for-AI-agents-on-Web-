@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agent Attestation Registry — Public Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0B1220;
+    --panel: #121B2E;
+    --panel-line: #263355;
+    --paper: #EDE7D9;
+    --paper-dim: #C9C2AF;
+    --seal: #B08A4E;
+    --seal-bright: #D4AF6A;
+    --verified: #4C8C6B;
+    --flagged: #B5484B;
+    --text: #E8E3D6;
+    --text-dim: #8C96B4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+  }
+  h1, h2, h3, .display { font-family: 'Fraunces', serif; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    border-bottom: 1px solid var(--panel-line);
+    padding: 56px 0 40px;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(176,138,78,0.10), transparent 55%);
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 12px;
+    color: var(--seal-bright);
+    margin: 0 0 14px;
+  }
+  header.hero h1 {
+    font-size: 42px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    max-width: 720px;
+    color: var(--paper);
+  }
+  header.hero p.sub {
+    max-width: 560px;
+    color: var(--text-dim);
+    font-size: 16px;
+    margin: 0;
+  }
+
+  .hero-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  /* --- Signature element: the wax-seal stamp --- */
+  .seal {
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(circle at 35% 30%, #C79A55, var(--seal) 60%, #8a6a37 100%);
+    box-shadow: 0 0 0 4px rgba(176,138,78,0.15), 0 18px 40px rgba(0,0,0,0.45);
+  }
+  .seal::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(11,18,32,0.35);
+  }
+  .seal-inner { text-align: center; color: #1A140B; }
+  .seal-inner .count { font-family: 'Fraunces', serif; font-size: 34px; font-weight: 700; line-height: 1; }
+  .seal-inner .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 4px; }
+
+  section { padding: 44px 0; border-bottom: 1px solid var(--panel-line); }
+  section h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--paper);
+    margin: 0 0 4px;
+  }
+  section .section-note { color: var(--text-dim); font-size: 14px; margin: 0 0 24px; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 8px; }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  .stat-card .num { font-family: 'Fraunces', serif; font-size: 30px; color: var(--paper); }
+  .stat-card .lbl { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  tbody td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(38,51,85,0.5);
+    font-size: 14px;
+    vertical-align: top;
+  }
+  tbody tr:hover { background: rgba(176,138,78,0.05); }
+  .agent-name { color: var(--paper); font-weight: 600; }
+  .agent-owner { color: var(--text-dim); font-size: 12px; }
+  .id-cell { color: var(--text-dim); font-size: 12px; }
+
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid;
+  }
+  .stamp.verified { color: var(--verified); border-color: var(--verified); background: rgba(76,140,107,0.1); }
+  .stamp.spoof_attempt { color: var(--flagged); border-color: var(--flagged); background: rgba(181,72,75,0.1); }
+  .stamp.unverified { color: var(--text-dim); border-color: var(--panel-line); background: rgba(140,150,180,0.06); }
+
+  .feed-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(38,51,85,0.5);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-msg { font-size: 14px; color: var(--text); flex: 1; }
+  .feed-time { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+
+  .empty {
+    color: var(--text-dim);
+    font-size: 14px;
+    padding: 24px;
+    text-align: center;
+    border: 1px dashed var(--panel-line);
+    border-radius: 6px;
+  }
+
+  footer { padding: 32px 0 56px; color: var(--text-dim); font-size: 13px; }
+  footer a { color: var(--seal-bright); }
+
+  @media (max-width: 640px) {
+    .stat-row { grid-template-columns: 1fr; }
+    header.hero h1 { font-size: 30px; }
+    .hero-row { flex-direction: column-reverse; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .seal.pulse { animation: sealPulse 0.6s ease-out; }
+  }
+  @keyframes sealPulse {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-row">
+    <div>
+      <p class="eyebrow">Agent Attestation Registry</p>
+      <h1>A public ledger of verifiable AI&nbsp;agents.</h1>
+      <p class="sub">Every agent here holds a cryptographic identity. Every action it takes is signed
+      and chained. This page is the notary's window — what any site can check before it trusts a
+      request claiming to come from an autonomous agent.</p>
+    </div>
+    <div class="seal" id="seal">
+      <div class="seal-inner">
+        <div class="count" id="sealCount">0</div>
+        <div class="label">Verified<br/>Agents</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap">
+  <h2>Network at a glance</h2>
+  <p class="section-note">Live counts from the registry's persistent SQLite ledger — data survives restarts.</p>
+  <div class="stat-row">
+    <div class="stat-card"><div class="num" id="statAgents">0</div><div class="lbl">Registered agents</div></div>
+    <div class="stat-card"><div class="num" id="statActions">0</div><div class="lbl">Signed actions logged</div></div>
+    <div class="stat-card"><div class="num" id="statSpoofs">0</div><div class="lbl">Spoofing attempts caught</div></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Activity leaderboard</h2>
+  <p class="section-note">Agents ranked by signed actions on their chain — the same chain any verifier can independently audit.</p>
+  <table>
+    <thead>
+      <tr><th>Agent</th><th>Owner</th><th>Authorized limit</th><th>Actions logged</th><th>Identity (public key fingerprint)</th></tr>
+    </thead>
+    <tbody id="leaderboardBody"></tbody>
+  </table>
+  <div class="empty" id="leaderboardEmpty" style="display:none;">No agents registered yet. Install the Chrome extension and register your agent.</div>
+</section>
+
+<section class="wrap" style="border-bottom: none;">
+  <h2>Recent verification events</h2>
+  <p class="section-note">Every call to the verifier — from any site checking "is this a legitimate agent?" — is recorded here.</p>
+  <div id="feedBody"></div>
+  <div class="empty" id="feedEmpty" style="display:none;">No verification calls yet.</div>
+</section>
+
+<footer class="wrap">
+  Agent Attestation Registry &middot; Open Source &middot; Persistent SQLite &middot; refreshes every 4s &middot;
+  API root: <span class="mono">/api</span>
+</footer>
+
+<script>
+function fingerprint(pem) {
+  const body = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  let hash = 0;
+  for (let i = 0; i < body.length; i++) hash = (hash * 31 + body.charCodeAt(i)) >>> 0;
+  return hash.toString(16).padStart(8, "0");
+}
+function timeAgo(ts) {
+  const s = Math.max(1, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return s + "s ago";
+  const m = Math.round(s / 60);
+  if (m < 60) return m + "m ago";
+  return Math.round(m / 60) + "h ago";
+}
+function stampLabel(outcome) {
+  return outcome === "spoof_attempt" ? "spoof flagged" : outcome;
+}
+
+let lastStamp = 0;
+
+async function refresh() {
+  try {
+    const [statsRes, agentsRes] = await Promise.all([
+      fetch("/api/stats"),
+      fetch("/api/agents"),
+    ]);
+    const stats = await statsRes.json();
+    const agents = await agentsRes.json();
+
+    document.getElementById("statAgents").textContent = stats.agentCount;
+    document.getElementById("statActions").textContent = stats.totalActions;
+    document.getElementById("statSpoofs").textContent = stats.spoofAttempts;
+    document.getElementById("sealCount").textContent = stats.agentCount;
+
+    if (stats.recentVerifications && stats.recentVerifications.length > lastStamp) {
+      const seal = document.getElementById("seal");
+      seal.classList.remove("pulse");
+      void seal.offsetWidth;
+      seal.classList.add("pulse");
+    }
+    lastStamp = (stats.recentVerifications || []).length;
+
+    const lb = stats.leaderboard || [];
+    const body = document.getElementById("leaderboardBody");
+    document.getElementById("leaderboardEmpty").style.display = lb.length ? "none" : "block";
+    body.innerHTML = lb.map(row => `
+      <tr style="${row.agent.revoked ? 'opacity:0.45;' : ''}">
+        <td><div class="agent-name">${row.agent.name}${row.agent.revoked ? ' <span class="stamp spoof_attempt" style="font-size:9px">revoked</span>' : ''}</div></td>
+        <td class="agent-owner">${row.agent.owner}</td>
+        <td class="mono">$${row.agent.authorizedLimit}</td>
+        <td class="mono">${row.actionCount}</td>
+        <td class="id-cell mono">${fingerprint(row.agent.publicKeyPem)}</td>
+      </tr>
+    `).join("");
+
+    const events = stats.recentVerifications || [];
+    const feed = document.getElementById("feedBody");
+    document.getElementById("feedEmpty").style.display = events.length ? "none" : "block";
+    feed.innerHTML = events.map(e => `
+      <div class="feed-item">
+        <span class="stamp ${e.outcome}">${stampLabel(e.outcome)}</span>
+        <span class="feed-msg">${e.message}</span>
+        <span class="feed-time mono">${timeAgo(e.timestamp)}</span>
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("dashboard refresh failed", err);
+  }
+}
+
+refresh();
+setInterval(refresh, 4000);
+</script>
+
+</body>
+</html>

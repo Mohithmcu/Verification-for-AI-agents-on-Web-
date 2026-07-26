@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🤖 AI Agent Simulator — Attestation Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface-2: #1a2236;
+    --border: #2a3450;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --accent: #60a5fa;
+    --accent-glow: rgba(96, 165, 250, 0.15);
+    --green: #34d399;
+    --green-glow: rgba(52, 211, 153, 0.15);
+    --amber: #fbbf24;
+    --red: #f87171;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(96, 165, 250, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(52, 211, 153, 0.04) 0%, transparent 60%);
+  }
+
+  .container {
+    max-width: 720px;
+    width: 100%;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+
+  header p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* Status badge */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .status-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .status-dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .status-dot.error { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  .status-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  /* Task cards */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .task-card.running { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+  .task-card.done { border-color: var(--green); box-shadow: 0 0 20px var(--green-glow); }
+  .task-card.error { border-color: var(--red); }
+
+  .task-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .task-icon {
+    font-size: 1.4rem;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2);
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .task-title { font-weight: 600; font-size: 0.95rem; }
+  .task-sub { font-size: 0.8rem; color: var(--text-dim); }
+
+  .task-log {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.5rem;
+    max-height: 120px;
+    overflow-y: auto;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .task-log .log-ok { color: var(--green); }
+  .task-log .log-info { color: var(--accent); }
+  .task-log .log-err { color: var(--red); }
+
+  /* Progress bar */
+  .progress-wrap {
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 2px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* Run button */
+  .run-btn {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .run-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 24px rgba(59,130,246,0.35); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Dashboard link */
+  .dash-link {
+    display: block;
+    text-align: center;
+    margin-top: 1.25rem;
+    color: var(--accent);
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .dash-link:hover { color: var(--green); }
+
+  /* Pulse animation */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .pulsing { animation: pulse 1.5s ease-in-out infinite; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🤖 AI Agent Simulator</h1>
+      <p>This page pretends to be an AI agent. When you click <strong>Run</strong>, it will
+         automatically call <code>window.agentAttestation</code> to sign &amp; log actions —
+         exactly how a real AI agent would, with <strong>zero manual input</strong>.</p>
+    </header>
+
+    <!-- Extension connection status -->
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">Checking extension...</span>
+    </div>
+
+    <!-- Task cards -->
+    <div class="task-list" id="taskList">
+
+      <div class="task-card" id="task-search">
+        <div class="task-header">
+          <div class="task-icon">🔍</div>
+          <div>
+            <div class="task-title">Search for cheapest flights to Delhi</div>
+            <div class="task-sub">The agent searches flight APIs and compares prices</div>
+          </div>
+        </div>
+        <div class="task-log" id="log-search"></div>
+        <div class="progress-wrap"><div class="progress-fill" id="prog-search"></div></div>
+      </div>
+
+      <div class="task-card" id="task-book">
+        <div class="task-header">
+          <div class="task-icon">✈️</div>
+          <div>
+            <div class="task-title">Book the best flight</div>
+            <div class="task-sub">Agent selects and purchases the cheapest option</div>
+          </div>
+        </div>
+        <div class="task-log" id="log-book"></div>
+        <div class="progress-wrap"><div class="progress-fill" id="prog-book"></div></div>
+      </div>
+
+      <div class="task-card" id="task-confirm">
+        <div class="task-header">
+          <div class="task-icon">📧</div>
+          <div>
+            <div class="task-title">Send confirmation email</div>
+            <div class="task-sub">Agent drafts and sends a booking summary to user</div>
+          </div>
+        </div>
+        <div class="task-log" id="log-confirm"></div>
+        <div class="progress-wrap"><div class="progress-fill" id="prog-confirm"></div></div>
+      </div>
+
+    </div>
+
+    <button class="run-btn" id="runBtn" disabled>Checking extension...</button>
+    <a class="dash-link" href="http://localhost:4002/" target="_blank">Open Registry Dashboard →</a>
+  </div>
+
+<script>
+  // ─── Helpers ──────────────────────────────────────────
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  function appendLog(logEl, text, cls = '') {
+    const span = document.createElement('span');
+    span.className = cls;
+    span.textContent = text + '\n';
+    logEl.appendChild(span);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function setProgress(id, pct) {
+    $(id).style.width = pct + '%';
+  }
+
+  // ─── Check extension ─────────────────────────────────
+  async function checkExtension() {
+    const dot = $('statusDot');
+    const text = $('statusText');
+    const btn = $('runBtn');
+
+    try {
+      if (!window.agentAttestation) {
+        throw new Error('window.agentAttestation not found');
+      }
+      const status = await window.agentAttestation.getStatus();
+      dot.className = 'status-dot connected';
+      text.textContent = '✅ Extension connected — Agent identity active';
+      btn.disabled = false;
+      btn.textContent = '▶  Run AI Agent Simulation';
+      return true;
+    } catch (e) {
+      dot.className = 'status-dot error';
+      text.textContent = '❌ Extension not detected — make sure it\'s installed & enabled';
+      btn.disabled = true;
+      btn.textContent = 'Extension not found';
+      return false;
+    }
+  }
+
+  // ─── Simulated AI Agent Tasks ─────────────────────────
+  const tasks = [
+    {
+      id: 'search',
+      action: 'search_flights',
+      description: 'Searched Google Flights, Kayak, and Skyscanner for BLR→DEL routes on Aug 15',
+      reasoning: 'User requested the cheapest flight to Delhi. Compared 3 major aggregators to ensure best price.',
+      steps: [
+        { text: 'Querying Google Flights API...', delay: 800 },
+        { text: 'Found 14 results for BLR → DEL on Aug 15', delay: 600 },
+        { text: 'Querying Kayak...', delay: 700 },
+        { text: 'Found 11 results', delay: 500 },
+        { text: 'Comparing prices across all results...', delay: 600 },
+        { text: '✓ Best price: IndiGo 6E-204, ₹3,450 (nonstop, 2h 45m)', delay: 400, cls: 'log-ok' },
+      ],
+    },
+    {
+      id: 'book',
+      action: 'purchase_flight',
+      description: 'Purchased IndiGo flight 6E-204 BLR→DEL on Aug 15 for ₹3,450',
+      reasoning: 'This was the cheapest nonstop option at ₹3,450, well within the user budget of ₹10,000. Next cheapest was ₹4,200.',
+      payload: { flight: '6E-204', price: 3450, currency: 'INR' },
+      steps: [
+        { text: 'Navigating to IndiGo checkout...', delay: 700 },
+        { text: 'Filling passenger details from profile...', delay: 600 },
+        { text: 'Applying saved payment method...', delay: 800 },
+        { text: 'Confirming booking...', delay: 1000 },
+        { text: '✓ Booking confirmed! PNR: ABC123', delay: 400, cls: 'log-ok' },
+      ],
+    },
+    {
+      id: 'confirm',
+      action: 'send_confirmation',
+      description: 'Sent booking confirmation email with PNR ABC123 to user@example.com',
+      reasoning: 'User preferences indicate email confirmation is desired after any purchase action.',
+      steps: [
+        { text: 'Drafting confirmation email...', delay: 600 },
+        { text: 'Attaching itinerary PDF...', delay: 500 },
+        { text: 'Sending to user@example.com...', delay: 700 },
+        { text: '✓ Email delivered successfully', delay: 400, cls: 'log-ok' },
+      ],
+    },
+  ];
+
+  async function runTask(task) {
+    const card = $('task-' + task.id);
+    const log = $('log-' + task.id);
+    const prog = 'prog-' + task.id;
+
+    card.className = 'task-card running';
+    log.innerHTML = '';
+
+    // Simulate steps
+    for (let i = 0; i < task.steps.length; i++) {
+      const step = task.steps[i];
+      appendLog(log, step.text, step.cls || 'log-info');
+      setProgress(prog, Math.round(((i + 1) / (task.steps.length + 1)) * 100));
+      await sleep(step.delay);
+    }
+
+    // Now call the REAL extension API — this is the key part!
+    appendLog(log, '🔐 Signing action via extension...', 'log-info');
+    await sleep(300);
+
+    try {
+      const result = await window.agentAttestation.submitAction({
+        action: task.action,
+        description: task.description,
+        reasoning: task.reasoning,
+      });
+      setProgress(prog, 100);
+      appendLog(log, '✓ Action signed & recorded on registry!', 'log-ok');
+      card.className = 'task-card done';
+    } catch (err) {
+      appendLog(log, '✗ ERROR: ' + err.message, 'log-err');
+      card.className = 'task-card error';
+      throw err;
+    }
+  }
+
+  async function runAll() {
+    const btn = $('runBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Agent is working...';
+    btn.classList.add('pulsing');
+
+    try {
+      for (const task of tasks) {
+        await runTask(task);
+        await sleep(500);
+      }
+      btn.textContent = '✅ All actions signed & logged! Check the dashboard →';
+      btn.classList.remove('pulsing');
+    } catch (err) {
+      btn.textContent = '❌ Simulation failed — ' + err.message;
+      btn.classList.remove('pulsing');
+      btn.disabled = false;
+    }
+  }
+
+  // ─── Init ─────────────────────────────────────────────
+  // Give the extension's inject.ts a moment to set up window.agentAttestation
+  setTimeout(async () => {
+    const ok = await checkExtension();
+    if (ok) {
+      $('runBtn').addEventListener('click', runAll);
+    }
+  }, 500);
+</script>
+</body>
+</html>

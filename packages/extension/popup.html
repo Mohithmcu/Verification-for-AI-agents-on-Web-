@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Agent Attestation</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="icons/icon48.png" alt="" class="seal" />
+      <div>
+        <h1>Agent Attestation</h1>
+        <p class="fingerprint mono" id="fingerprint">—</p>
+      </div>
+    </header>
+
+    <section id="status-panel" class="panel">
+      <p class="loading">Loading identity…</p>
+    </section>
+
+    <section id="register-panel" class="panel hidden">
+      <h2>Register this agent</h2>
+      <label>Registry URL
+        <input id="registryUrl" type="text" value="http://localhost:4002" />
+      </label>
+      <label>Agent name
+        <input id="agentName" type="text" placeholder="e.g. TravelBookerAgent" />
+      </label>
+      <label>Owner
+        <input id="agentOwner" type="text" placeholder="e.g. alice@example.com" />
+      </label>
+      <label>Authorized limit (USD)
+        <input id="authorizedLimit" type="number" value="50" min="0" />
+      </label>
+      <button id="registerBtn" class="primary">Register with registry</button>
+      <p class="error hidden" id="registerError"></p>
+    </section>
+
+    <section id="action-panel" class="panel hidden">
+      <h2>Record &amp; sign an action</h2>
+      <label>Action type
+        <input id="actionType" type="text" placeholder="e.g. purchase" />
+      </label>
+      <label>Description
+        <input id="actionDescription" type="text" placeholder="What did the agent do?" />
+      </label>
+      <label>Reasoning
+        <textarea id="actionReasoning" rows="3" placeholder="Why? (hashed, never sent as plaintext)"></textarea>
+      </label>
+      <button id="submitActionBtn" class="primary">Sign &amp; submit</button>
+      <p class="error hidden" id="actionError"></p>
+      <p class="success hidden" id="actionSuccess"></p>
+    </section>
+
+    <section id="chain-panel" class="panel hidden">
+      <h2>Recent actions</h2>
+      <ul id="chainList" class="chain-list"></ul>
+    </section>
+
+    <footer>
+      <button id="openDashboard" class="link">Open registry dashboard →</button>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
